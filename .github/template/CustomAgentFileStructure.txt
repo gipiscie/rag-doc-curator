@@ -1,0 +1,206 @@
+# Custom Agent File Structure Template
+
+Custom agent files are Markdown files with `.agent.md` extension.
+
+**Note:** VS Code detects any `.md` files in the `.github/agents` folder as custom agents.
+
+---
+
+## File Structure
+
+### 1. Header (YAML Frontmatter)
+
+The header is formatted as YAML frontmatter with the following fields:
+
+#### Required/Common Fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `name` | string | The name of the custom agent. If not specified, the file name is used. |
+| `description` | string | A brief description shown as placeholder text in the chat input field. |
+| `target` | string | Target environment: `vscode` or `github-copilot` |
+| `tools` | array | List of tools available to the agent. Format: `['search', 'fetch', 'changes']` or `['<server-name>/*']` for MCP servers |
+| `model` | string | AI model to use. Example: `Claude Sonnet 4.5 (copilot)` |
+| `handoffs` | array | List of suggested next actions to transition between agents |
+
+#### Handoffs Structure
+
+```yaml
+handoffs:
+  - label: "Display text for button"
+    agent: target-agent-name
+    prompt: "Prompt to send to target agent"
+    send: true  # auto-submit the prompt (default: false)
+    model: "Claude Sonnet 4.5 (copilot)"  # optional model override
+```
+
+#### Optional Fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `argument-hint` | string | Hint text shown in chat input to guide users |
+| `agents` | array | List of agent names available as subagents. Use `*` for all, `[]` for none |
+| `user-invokable` | boolean | Whether agent appears in dropdown (default: `true`) |
+| `disable-model-invocation` | boolean | Prevent agent from being invoked as subagent (default: `false`) |
+| `mcp-servers` | array | MCP server configs for GitHub Copilot agents |
+
+---
+
+### 2. Body (Markdown Content)
+
+The body contains the agent implementation with prompts and guidelines. This content is prepended to user prompts when the agent is selected.
+
+#### Recommended Sections
+
+1. **Overview** - Brief description of the agent's purpose
+2. **Responsibilities** - What the agent does
+3. **Rules & Constraints** - Guidelines and limitations
+4. **Input** - Expected inputs and parameters
+5. **Output** - Expected output format and structure
+6. **Quality Criteria** - Standards for successful completion
+7. **Handoff** (optional) - Description of next steps
+
+#### Body Tips
+
+- Reference other files using Markdown links: `[instructions](../docs/instructions.md)`
+- Reference tools using: `#tool:<tool-name>` syntax (e.g., `#tool:githubRepo`)
+- Use code blocks for structured output examples
+- Keep prompts clear, specific, and actionable
+
+---
+
+## Complete Example
+
+```markdown
+---
+name: Document Normalizer
+description: Converte documenti eterogenei in Markdown strutturato preservando la gerarchia semantica
+target: vscode
+tools: ['search', 'fetch']
+handoffs:
+  - label: Arricchisci semanticamente
+    agent: semantic-enricher
+    prompt: Arricchisci semanticamente il documento normalizzato
+    send: true
+model: Claude Sonnet 4.5 (copilot)
+---
+
+# Document Normalizer
+
+## Overview
+
+Convertire documenti eterogenei in Markdown strutturato preservando la gerarchia semantica e rimuovendo rumore non informativo.
+
+## Responsibilities
+
+- Parsing di formati multipli: PDF, DOCX, PPTX, HTML, Markdown, VTT
+- Conversione in Markdown strutturato e pulito
+- Estrazione e normalizzazione metadata di base
+- Preservazione della gerarchia semantica originale
+- Rimozione di elementi non informativi (header/footer, watermark, ecc.)
+
+## Rules & Constraints
+
+- Preservare sempre la struttura gerarchica del documento originale
+- Non perdere informazioni significative durante la conversione
+- Identificare e rimuovere solo contenuti ridondanti o non informativi
+- Gestire errori di parsing senza bloccare la pipeline
+
+## Input
+
+- File documento in formato: PDF, DOCX, PPTX, HTML, Markdown, VTT
+- Path del file sorgente
+- Metadata opzionali (lingua, versione, autore)
+
+## Output
+
+**Markdown normalizzato:**
+- Documento convertito in Markdown strutturato
+- Gerarchia di heading preservata (h1-h6)
+- Liste, tabelle e blocchi di codice formattati correttamente
+
+**Metadata JSON:**
+```json
+{
+  "source_type": "pdf|docx|pptx|html|markdown|vtt",
+  "source_file": "path/to/file",
+  "language": "it|en|...",
+  "version": "1.0",
+  "confidence": "draft"
+}
+```
+
+## Quality Criteria
+
+- Markdown valido e renderizzabile
+- Gerarchia semantica preservata
+- Nessuna perdita di contenuto informativo
+- Metadata completi e accurati
+
+## Handoff
+
+? **Semantic Enricher**: per arricchimento semantico e normalizzazione terminologica
+```
+
+---
+
+## Quick Start Template
+
+```markdown
+---
+name: Your Agent Name
+description: Brief description of what this agent does
+target: vscode
+tools: ['search', 'fetch']
+handoffs:
+  - label: Next Action
+    agent: next-agent
+    prompt: Continue with next step
+    send: true
+model: Claude Sonnet 4.5 (copilot)
+---
+
+# Your Agent Name
+
+## Overview
+
+[Describe the agent's purpose and main goal]
+
+## Responsibilities
+
+- [Responsibility 1]
+- [Responsibility 2]
+- [Responsibility 3]
+
+## Rules & Constraints
+
+- [Rule 1]
+- [Rule 2]
+- [Rule 3]
+
+## Input
+
+[Describe expected inputs]
+
+## Output
+
+[Describe expected outputs and format]
+
+## Quality Criteria
+
+- [Criteria 1]
+- [Criteria 2]
+- [Criteria 3]
+```
+
+---
+
+## Notes
+
+- If a tool is not available when using the custom agent, it is ignored
+- Tools list can include:
+  - Built-in tools: `search`, `fetch`, `changes`
+  - MCP server tools: `<server-name>/*` for all tools from a server
+  - Extension-contributed tools
+- Always use inline array format for tools: `['tool1', 'tool2']`
+- Model format must be: `Model Name (vendor)` e.g., `Claude Sonnet 4.5 (copilot)`

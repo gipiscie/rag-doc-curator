@@ -1,0 +1,9 @@
+# Input and Output folders
+Input/
+Output/
+Stage1/
+Stage2/
+Stage3/
+#python cache
+__pycache__/
+
